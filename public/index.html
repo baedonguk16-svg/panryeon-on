@@ -2224,6 +2224,30 @@ header #navNotice {
   opacity: 0.85;
 }
 </style
+<script data-patch="PANRYEON_API_BASE_PATCH">
+(function () {
+const RENDER_API_BASE = "https://<내서비스명>.onrender.com";
+const isNative =
+window.location.protocol === "capacitor:" ||
+window.location.protocol === "file:" ||
+!!window.Capacitor;
+window.API_BASE = isNative ? RENDER_API_BASE : "";
+
+if (!isNative || !RENDER_API_BASE) return;
+const base = RENDER_API_BASE.replace(/\/+$/, "");
+const rawFetch = window.fetch.bind(window);
+
+window.fetch = function (input, init) {
+if (typeof input === "string" && input.startsWith("/api/")) {
+  return rawFetch(base + input, init);
+}
+if (input instanceof Request && input.url.startsWith("/api/")) {
+  return rawFetch(new Request(base + input.url, input), init);
+}
+return rawFetch(input, init);
+};
+})();
+</script>
 </head>
 <body>
   <header>
