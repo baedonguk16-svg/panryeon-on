@@ -1,0 +1,1650 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>판례ON v0.3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
+  <style>
+    :root { --bg: #f4f6f9; --card: #fff; --line: #e5e7eb; --ink: #111827; --muted: #6b7280; --pri: #1d4ed8; --pri-soft: #eff6ff; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: "Nanum Gothic", "나눔고딕", NanumGothic, system-ui, -apple-system, sans-serif; margin: 0; background: var(--bg); color: var(--ink); }
+    header { background: #0f172a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    main { max-width: 1280px; margin: 20px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+    .panel { background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid var(--line); }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { background: var(--pri-soft); color: var(--pri); border: 1px solid #bfdbfe; border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-weight: 600; }
+    .chip:hover { background: #dbeafe; }
+    .quick-queries { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+    .quick-chip { padding: 5px 11px; border: 1px solid #cbd5e1; border-radius: 999px; background: #f8fafc; color: #0f172a; font-size: 12px; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+    .quick-chip:hover { background: #e2e8f0; border-color: #94a3b8; }
+    .quick-chip.is-active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; font-weight: 600; }
+    .controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .full { grid-column: 1 / -1; }
+    .date-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+    input, select, button { font-family: inherit; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; }
+    button.primary { background: var(--pri); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button.primary:hover:not(:disabled) { background: #1e40af; }
+    button.secondary { background: #f3f4f6; color: var(--ink); border: 1px solid #d1d5db; cursor: pointer; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .item { border-bottom: 1px solid var(--line); padding: 10px 6px; cursor: pointer; border-radius: 6px; }
+    .item:hover, .item.active { background: var(--pri-soft); }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .ref-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .ref-btn { font-size: 12px; padding: 4px 9px; border-radius: 6px; border: 1px solid #93c5fd; background: #f8fafc; color: #1e3a8a; cursor: pointer; }
+    .ref-btn:hover { background: #eff6ff; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #f8fafc; border: 1px solid var(--line); padding: 12px; border-radius: 8px; font-size: 13px; line-height: 1.6; max-height: 460px; overflow: auto; }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+  
+    .memo-card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px 14px; background: #fff; margin: 10px 0 12px; }
+    .memo-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .memo-textarea { width: 100%; min-height: 76px; resize: vertical; font-size: 13px; line-height: 1.5; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; }
+    #printBriefSheet { display: none; }
+    @media print {
+      body > header, body > main { display: none !important; }
+      #printBriefSheet { display: block !important; padding: 16px 20px; color: #0f172a; }
+      .pbs-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+      .pbs-meta { font-size: 12px; color: #475569; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; margin-bottom: 12px; }
+      .pbs-sec { margin-top: 10px; }
+      .pbs-sec-title { font-size: 13px; font-weight: 700; color: #1d4ed8; margin-bottom: 3px; }
+      .pbs-body { font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+    }
+  
+      .ai-rich { white-space: normal; word-break: break-word; background: #eff6ff; border: 1px solid #bfdbfe; padding: 14px 16px; border-radius: 8px; font-size: 13.5px; line-height: 1.65; max-height: 460px; overflow: auto; }
+    .ai-badge { display: inline-block; font-size: 11.5px; font-weight: 700; color: #1e40af; background: #dbeafe; border-radius: 999px; padding: 2px 9px; margin-bottom: 10px; }
+    .ai-h3 { margin: 12px 0 6px; font-size: 14.5px; font-weight: 800; color: #0f172a; }
+    .ai-p { margin: 5px 0; color: #1f2937; }
+    .ai-ul { margin: 5px 0 8px; padding-left: 20px; color: #1f2937; }
+    .ai-ul li { margin: 3px 0; }
+    .ai-hr { border: 0; border-top: 1px solid #bfdbfe; margin: 10px 0; }
+  /* PANRYEON_PBS_BOX_START */
+@media print {
+  #printBriefSheet { padding: 12px 16px !important; }
+  #printBriefSheet .pbs-sec {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 10px 12px !important;
+    margin-top: 10px !important;
+    background: #ffffff !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  #printBriefSheet .pbs-sec-title {
+    margin: -10px -12px 8px -12px !important;
+    padding: 5px 12px !important;
+    background: #f1f5f9 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    border-radius: 7px 7px 0 0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+  }
+  #printBriefSheet .pbs-body { font-size: 11.5px !important; line-height: 1.5 !important; }
+}
+/* PANRYEON_PBS_BOX_END */
+  /* PANRYEON_LABOR_EDITION_CSS_START */
+.labor-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: #0f766e; background: #ccfbf1; border: 1px solid #99f6e4; border-radius: 999px; padding: 3px 10px; margin-left: 8px; }
+.labor-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.labor-preset-btn { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; cursor: pointer; }
+.labor-preset-btn:hover { background: #e6fffa; border-color: #14b8a6; color: #0f766e; }
+/* PANRYEON_LABOR_EDITION_CSS_END */
+  /* PANRYEON_SEARCH_SPLIT_CSS_START */
+.search-mode-bar { display: inline-flex; gap: 6px; margin: 6px 0 8px; padding: 3px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; }
+.search-mode-btn { font-size: 12px; font-weight: 700; padding: 5px 12px; border: 0; border-radius: 7px; background: transparent; color: #334155; cursor: pointer; }
+.search-mode-btn.is-active { background: #0f766e; color: #ffffff; }
+.ai-expand-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.ai-expand-chip { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid #99f6e4; background: #f0fdfa; color: #0f766e; cursor: pointer; }
+.ai-search-status { font-size: 12px; color: #0f766e; margin: 4px 0 8px; }
+/* PANRYEON_SEARCH_SPLIT_CSS_END */
+  
+/* ===== AI 판례 해설 v0.4 ===== */
+
+.ai-container {
+  display: none;
+  margin: 20px 0;
+}
+
+.ai-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-header h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #0f172a;
+}
+
+.ai-label {
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.ai-section {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+}
+
+.ai-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ai-number {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.ai-section-title h4 {
+  margin: 0;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.ai-paragraph {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #374151;
+  margin: 0 0 12px;
+  word-break: keep-all;
+  white-space: pre-wrap;
+}
+
+.ai-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.ai-paragraph strong {
+  color: #1d4ed8;
+}
+
+.ai-loading {
+  padding: 30px;
+  text-align: center;
+  background: #eff6ff;
+  border-radius: 12px;
+  color: #1d4ed8;
+  line-height: 1.8;
+}
+
+.ai-error {
+  padding: 18px;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+@media(max-width:600px) {
+  .ai-section {
+    padding: 16px;
+  }
+
+  .ai-paragraph {
+    font-size: 14px;
+  }
+}
+
+
+/* 판례ON AI 추가 질문 */
+.ask-panel {
+  margin-top: 24px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #dbe3ef;
+  border-radius: 14px;
+}
+
+.ask-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ask-heading h3 {
+  margin: 0;
+  color: #172554;
+  font-size: 19px;
+}
+
+.ask-heading p {
+  margin: 7px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.ask-badge {
+  padding: 6px 10px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ask-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 17px 0;
+}
+
+.ask-suggestions button {
+  padding: 8px 11px;
+  border: 1px solid #dbeafe;
+  border-radius: 20px;
+  background: #f8fbff;
+  color: #1e40af;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.ask-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+
+.ask-empty {
+  padding: 22px 12px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.ask-message {
+  max-width: 90%;
+  padding: 13px 15px;
+  border-radius: 12px;
+  line-height: 1.8;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ask-message.user {
+  align-self: flex-end;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.ask-message.ai {
+  align-self: flex-start;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #1e293b;
+}
+
+.ask-message-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.ask-form {
+  display: flex;
+  gap: 9px;
+  align-items: stretch;
+  margin-top: 12px;
+}
+
+.ask-form textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+  line-height: 1.6;
+}
+
+.ask-form button {
+  min-width: 90px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #1d4ed8;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ask-form button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.ask-footer {
+  margin-top: 12px;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .ask-panel {
+    padding: 14px;
+  }
+
+  .ask-form {
+    flex-direction: column;
+  }
+
+  .ask-form button {
+    min-height: 42px;
+  }
+
+  .ask-message {
+    max-width: 100%;
+  }
+}
+</style>
+</head>
+<body>
+  <header>
+    <div><strong>판례ON v0.3</strong> · 필터 UX &amp; 참조판례·조문 연결</div>
+    <span id="navNotice" style="font-size:12px;color:#93c5fd;"></span>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="presets">
+        <button type="button" class="chip" data-preset="supreme-1y">대법원 최근 1년</button>
+        <button type="button" class="chip" data-preset="civil-body">민법 본문 검색</button>
+        <button type="button" class="chip" data-preset="lower-court">하위법원 판결</button>
+      </div>
+
+      <div id="quickQueries" class="quick-queries" aria-label="추천 판례 검색어"></div>
+
+      <form id="searchForm" class="controls">
+        <input id="query" class="full" placeholder="검색어 (예: 산재 인정, 임금체불, 부당해고)" required />
+        <select id="search">
+          <option value="1">판례명 (search=1)</option>
+          <option value="2">본문 (search=2)</option>
+          <option value="3">참조판례 (search=3)</option>
+        </select>
+        <select id="org">
+          <option value="">전체 법원</option>
+          <option value="400201">대법원 (400201)</option>
+          <option value="400202">하위법원 (400202)</option>
+        </select>
+        <input id="curt" placeholder="법원명 (예: 서울고등법원)" />
+        <input id="JO" placeholder="참조법령 (예: 민법, 형법)" />
+        <div class="date-row full">
+          <input id="dateFrom" type="date" aria-label="선고 시작일" />
+          <span class="meta">~</span>
+          <input id="dateTo" type="date" aria-label="선고 종료일" />
+        </div>
+        <input id="prncYd" class="full" placeholder="선고일자 직접입력 (YYYYMMDD~YYYYMMDD, 비우면 날짜 선택값 사용)" />
+        <select id="sort" class="full">
+          <option value="ddes">최신순 (ddes)</option>
+          <option value="dasc">오래된순 (dasc)</option>
+          <option value="lasc">사건명 오름차순 (lasc)</option>
+        </select>
+        <div class="full" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+  <button type="submit" id="searchBtn" class="primary">판례 검색</button>
+  <button type="button" id="aiSearchBtn" class="secondary" style="border-color:#0f766e;color:#0f766e;font-weight:700;">AI 판례 검색</button>
+</div>
+<div id="aiSearchBar" class="full" style="display:none;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid #99f6e4;background:#f0fdfa;border-radius:8px;">
+  <div id="aiSearchStatus" style="font-size:12px;color:#0f766e;font-weight:600;"></div>
+  <div id="aiExpandChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+</div>
+      </form>
+
+      <div id="status" class="meta">검색어를 입력하거나 추천 검색어를 눌러주세요.</div>
+      <div id="list"></div>
+      <div class="pager">
+        <button type="button" class="secondary" id="prevBtn">이전</button>
+        <span id="pageInfo" class="meta">1 페이지</span>
+        <button type="button" class="secondary" id="nextBtn">다음</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3 id="detailTitle" style="margin-top:0;">판례 상세</h3>
+      <div id="detailMeta" class="meta">목록에서 판례를 선택하세요.</div>
+      <div id="laborMemoCard" class="memo-card">
+        <div class="memo-head">
+          <strong>상담 브리핑 메모</strong>
+          <button type="button" class="primary" id="printBriefBtn" disabled>상담용 1장 인쇄 (PDF)</button>
+        </div>
+        <textarea id="laborMemoInput" class="memo-textarea" placeholder="상담 시 인용 포인트, 유사 사건번호, 주의할 쟁점을 메모하세요."></textarea>
+      </div>
+      <div style="margin: 10px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <button type="button" class="primary" id="explainBtn" disabled>AI 판례 해설 생성</button>
+        <button type="button" class="secondary" id="refreshBtn" disabled>최신 재조회</button>
+        <span id="cacheBadge" class="meta"></span>
+      </div>
+
+      <div id="aiBox" class="ai-container"></div>
+      <section id="panryeonAskPanel" class="ask-panel">
+        <div class="ask-heading">
+          <div>
+            <h3>AI에게 추가 질문하기</h3>
+            <p>현재 판례를 바탕으로 궁금한 내용을 질문해 보세요.</p>
+          </div>
+          <span class="ask-badge">CASE AI</span>
+        </div>
+
+        <div class="ask-suggestions">
+          <button type="button" data-ask="이 판결의 핵심 법리를 쉽게 설명해 주세요.">
+            핵심 법리 설명
+          </button>
+          <button type="button" data-ask="법원이 이렇게 판단한 이유는 무엇인가요?">
+            판결 이유
+          </button>
+          <button type="button" data-ask="이 판결이 실무에 미치는 영향은 무엇인가요?">
+            실무적 영향
+          </button>
+        </div>
+
+        <div id="panryeonAskMessages" class="ask-messages">
+          <div class="ask-empty">
+            판례를 선택한 뒤 궁금한 점을 질문해 보세요.
+          </div>
+        </div>
+
+        <form id="panryeonAskForm" class="ask-form">
+          <textarea
+            id="panryeonAskInput"
+            placeholder="예: 신의칙은 어떤 경우에 인정되나요?"
+            maxlength="2000"
+            rows="2"
+          ></textarea>
+          <button type="submit" id="panryeonAskButton">
+            질문하기
+          </button>
+        </form>
+
+        <div class="ask-footer">
+          AI 답변은 참고용입니다. 정확한 법률 판단을 위해 판결문과 관련 법령을 확인하세요.
+        </div>
+      </section>
+
+
+      <h4>참조판례 바로가기</h4>
+      <div id="refCaseLinks" class="ref-links"><span class="meta">없음</span></div>
+
+      <h4>참조조문 검색</h4>
+      <div id="refStatuteLinks" class="ref-links"><span class="meta">없음</span></div>
+
+      <div id="detailBlocks"></div>
+    </section>
+  </main>
+
+  <script>
+    const QUICK_QUERIES = [
+      "산재 인정",
+      "임금체불",
+      "부당해고",
+      "퇴직금 미지급",
+      "직장내괴롭힘",
+      "통상임금",
+      "포괄임금제",
+      "근로자성",
+      "과로사·뇌심혈관",
+      "출퇴근재해",
+    ];
+
+    let currentPage = 1;
+    // SEARCH_CONTROL_PATCH_V3
+    let searchRequestId = 0;
+    let aiSearchRunning = false;
+    let currentDetail = null;
+
+    async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        return data;
+      } catch (err) {
+        if (err?.name === "AbortError") throw new Error(`응답 시간 초과 (${Math.round(timeoutMs / 1000)}초)`);
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function buildDateRange() {
+      const direct = document.getElementById("prncYd").value.trim();
+      if (direct) return direct;
+      const from = document.getElementById("dateFrom").value.replaceAll("-", "");
+      const to = document.getElementById("dateTo").value.replaceAll("-", "");
+      if (from && to) return `${from}~${to}`;
+      if (from) return `${from}~20991231`;
+      if (to) return `19000101~${to}`;
+      return "";
+    }
+
+    function extractCaseNumbers(text) {
+      if (!text) return [];
+      const matches = text.match(/\d{2,4}[가-힣]{1,4}\d+/g) || [];
+      return [...new Set(matches)];
+    }
+
+    function extractStatutes(text) {
+      if (!text) return [];
+      const matches = text.match(/[가-힣A-Za-z]+법\s*제?\d+조(?:의\d+)?/g) || [];
+      return [...new Set(matches.map((s) => s.trim()))].slice(0, 10);
+    }
+
+    function renderQuickQueries() {
+      const wrap = document.getElementById("quickQueries");
+      const input = document.getElementById("query");
+      if (!wrap || !input) return;
+      wrap.innerHTML = "";
+
+      QUICK_QUERIES.forEach((term) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quick-chip";
+        btn.textContent = term;
+        btn.addEventListener("click", () => {
+          wrap.querySelectorAll(".quick-chip").forEach((el) => el.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          input.value = term;
+          runSearch(1);
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    async function runSearch(page = 1) {
+      currentPage = page;
+      const requestId = ++searchRequestId;
+      aiSearchRunning = false;
+      document.getElementById('aiSearchBtn').disabled = false;
+      const params = new URLSearchParams({
+        query: document.getElementById("query").value.trim(),
+        search: document.getElementById("search").value,
+        org: document.getElementById("org").value,
+        curt: document.getElementById("curt").value.trim(),
+        JO: document.getElementById("JO").value.trim(),
+        prncYd: buildDateRange(),
+        sort: document.getElementById("sort").value,
+        display: "20",
+        page: String(currentPage),
+      });
+
+      const searchBtn = document.getElementById("searchBtn");
+      searchBtn.disabled = true;
+      document.getElementById("status").textContent = "조회 중...";
+
+      try {
+        const data = await fetchJsonWithTimeout(`/api/prec/search?${params.toString()}`);
+        if (requestId !== searchRequestId) return;
+        const items = Array.isArray(data.items) ? data.items : [];
+        const totalCnt = items.length === 0 ? 0 : Number(data.totalCnt ?? items.length);
+
+        document.getElementById("status").textContent = `총 ${totalCnt.toLocaleString()}건`;
+        document.getElementById("pageInfo").textContent = `${Number(data.page || currentPage)} 페이지`;
+
+        const listEl = document.getElementById("list");
+        listEl.innerHTML = "";
+        if (!items.length) {
+          listEl.innerHTML = `<div class="meta">검색 결과가 없습니다.</div>`;
+          return;
+        }
+        for (const item of items) {
+          const div = document.createElement("div");
+          div.className = "item" + (currentDetail?.id === item.id ? " active" : "");
+          div.innerHTML = `
+            <div><strong>${escapeHtml(item.title || "(제목 없음)")}</strong></div>
+            <div class="meta">${escapeHtml(item.caseNo || "")} · ${escapeHtml(item.court || "")} · ${escapeHtml(item.date || "")}</div>
+          `;
+          div.addEventListener("click", () => loadDetail(item.id));
+          listEl.appendChild(div);
+        }
+      } catch (err) {
+        if (requestId !== searchRequestId) return;
+        document.getElementById("status").textContent = `조회 실패: ${err.message}`;
+      } finally {
+        if (requestId === searchRequestId) searchBtn.disabled = false;
+      }
+    }
+
+
+    async function runAiSearch() {
+      if (aiSearchRunning) return;
+      aiSearchRunning = true;
+      const requestId = ++searchRequestId;
+      const query = document.getElementById("query").value.trim();
+      const aiBtn = document.getElementById("aiSearchBtn");
+      const status = document.getElementById("status");
+      const aiBar = document.getElementById("aiSearchBar");
+      const aiStatus = document.getElementById("aiSearchStatus");
+      const listEl = document.getElementById("list");
+
+      if (!query) {
+        alert("\uac80\uc0c9\ud560 \uc0c1\ud669\uc774\ub098 \ubc95\ub960 \uc9c8\ubb38\uc744 \uc785\ub825\ud574 \uc8fc\uc138\uc694.");
+        return;
+      }
+
+      aiBtn.disabled = true;
+      document.getElementById("searchBtn").disabled = true;
+      aiBar.style.display = "flex";
+      aiStatus.textContent = "\u0041\u0049\uac00 \uc9c8\ubb38\uc744 \ubd84\uc11d\ud558\uace0 \uc2e4\uc81c \ud310\ub840\ub97c \uac80\uc0c9\ud558\uace0 \uc788\uc2b5\ub2c8\ub2e4.";
+      status.textContent = "\u0041\u0049 \ud310\ub840 \uac80\uc0c9 \uc9c4\ud589 \uc911...";
+      listEl.innerHTML = '<div class="meta">\uc9c8\ubb38 \ubd84\uc11d \ubc0f \ud310\ub840 \uac80\uc0c9 \uc911\uc785\ub2c8\ub2e4. \uc7a0\uc2dc \uae30\ub2e4\ub824 \uc8fc\uc138\uc694.</div>';
+
+      try {
+        const searchData = await fetchJsonWithTimeout(
+          "/api/prec/smart-search",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              query: query,
+              search: "2",
+              display: "10",
+              page: "1",
+              sort: document.getElementById("sort").value,
+              laborOnly: "0"
+            })
+          },
+          120000
+        );
+        if (requestId !== searchRequestId) return;
+
+        const items = Array.isArray(searchData.items) ? searchData.items : [];
+
+        if (!items.length) {
+          status.textContent = "\uac80\uc0c9 \uacb0\uacfc\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.";
+          aiStatus.textContent = "\uad00\ub828 \ud310\ub840\ub97c \ucc3e\uc9c0 \ubabb\ud588\uc2b5\ub2c8\ub2e4.";
+          listEl.innerHTML = '<div class="meta">\uac80\uc0c9 \uacb0\uacfc\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.</div>';
+          return;
+        }
+
+        aiStatus.textContent = items.length + "\uac74\uc758 \ud310\ub840\ub97c \ucc3e\uc558\uc2b5\ub2c8\ub2e4. AI\uac00 \uad00\ub828\uc131\uc744 \ubd84\uc11d\ud558\uace0 \uc788\uc2b5\ub2c8\ub2e4.";
+
+        let analyses = [];
+
+        try {
+          const analysisData = await fetchJsonWithTimeout(
+            "/api/prec/analyze-results",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                query: query,
+                items: items.slice(0, 10).map(item => ({
+                  id: String(item.id || ""),
+                  title: item.title || "",
+                  caseNo: item.caseNo || "",
+                  court: item.court || "",
+                  date: item.date || ""
+                }))
+              })
+            },
+            150000
+          );
+          if (requestId !== searchRequestId) return;
+
+          const payload = Array.isArray(analysisData)
+            ? (analysisData.find(x => Array.isArray(x.analyses)) || analysisData[0] || {})
+            : analysisData;
+
+          analyses = Array.isArray(payload.analyses)
+            ? payload.analyses
+            : Array.isArray(payload.results)
+              ? payload.results
+              : [];
+
+        } catch (analysisError) {
+          if (requestId !== searchRequestId) return;
+          console.error("AI relevance analysis failed:", analysisError);
+          aiStatus.textContent = "\uad00\ub828\uc131 \ubd84\uc11d\uc5d0 \uc2e4\ud328\ud558\uc5ec \uac80\uc0c9 \uacb0\uacfc\ub97c \uae30\ubcf8 \uc21c\uc11c\ub85c \ud45c\uc2dc\ud569\ub2c8\ub2e4.";
+        }
+
+        const analysisMap = new Map(
+          analyses.map(a => [String(a.id), a])
+        );
+
+        const rankedItems = items.map((item, index) => ({
+          ...item,
+          originalIndex: index,
+          analysis: analysisMap.get(String(item.id))
+        }));
+
+        rankedItems.sort((a, b) => {
+          const scoreA = Number(a.analysis?.relevanceScore ?? -1);
+          const scoreB = Number(b.analysis?.relevanceScore ?? -1);
+          if (scoreA !== scoreB) return scoreB - scoreA;
+          return a.originalIndex - b.originalIndex;
+        });
+
+        currentPage = 1;
+        status.textContent = "\ucd1d " + items.length + "\uac74 \uac80\uc0c9 \u00b7 " + analyses.length + "\uac74 AI \ubd84\uc11d \uc644\ub8cc";
+        document.getElementById("pageInfo").textContent = "AI \uac80\uc0c9";
+
+        if (analyses.length) {
+          aiStatus.textContent = "AI \uad00\ub828\uc131 \ubd84\uc11d \uc644\ub8cc \u00b7 \uad00\ub828\uc131\uc774 \ub192\uc740 \ud310\ub840\uc21c\uc73c\ub85c \ud45c\uc2dc\ud569\ub2c8\ub2e4.";
+        } else {
+          aiStatus.textContent = "AI \ubd84\uc11d \uc5c6\uc774 \uac80\uc0c9 \uacb0\uacfc\ub97c \ud45c\uc2dc\ud569\ub2c8\ub2e4.";
+        }
+
+        listEl.innerHTML = "";
+
+        for (const item of rankedItems) {
+          const div = document.createElement("div");
+          div.className = "item" + (currentDetail?.id === item.id ? " active" : "");
+
+          const a = item.analysis;
+          const score = a ? Number(a.relevanceScore || 0) : null;
+
+          let html = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">';
+          html += '<strong>' + escapeHtml(item.title || "(\uc81c\ubaa9 \uc5c6\uc74c)") + '</strong>';
+
+          if (score !== null) {
+            html += '<span style="flex-shrink:0;background:#ccfbf1;color:#115e59;padding:3px 7px;border-radius:12px;font-size:11px;font-weight:700;">\uad00\ub828\uc131 ' + score + '\uc810</span>';
+          } else {
+            html += '<span style="flex-shrink:0;background:#f1f5f9;color:#64748b;padding:3px 7px;border-radius:12px;font-size:11px;">\ubd84\uc11d \ubbf8\uc644\ub8cc</span>';
+          }
+
+          html += '</div>';
+          html += '<div class="meta">' +
+            escapeHtml(item.caseNo || "") + ' \u00b7 ' +
+            escapeHtml(item.court || "") + ' \u00b7 ' +
+            escapeHtml(item.date || "") +
+            '</div>';
+
+          if (a?.relevanceReason) {
+            html += '<div style="margin-top:8px;font-size:12px;line-height:1.6;color:#334155;">' +
+              escapeHtml(a.relevanceReason) + '</div>';
+          }
+
+          if (Array.isArray(a?.keyIssues) && a.keyIssues.length) {
+            html += '<div style="margin-top:6px;font-size:11px;color:#0f766e;">\ud575\uc2ec \uc7c1\uc810: ' +
+              escapeHtml(a.keyIssues.join(" \u00b7 ")) + '</div>';
+          }
+
+          div.innerHTML = html;
+          div.addEventListener("click", () => loadDetail(item.id));
+          listEl.appendChild(div);
+        }
+
+      } catch (err) {
+        if (requestId !== searchRequestId) return;
+        console.error("AI search failed:", err);
+        status.textContent = "AI \uac80\uc0c9 \uc2e4\ud328: " + err.message;
+        aiStatus.textContent = "\uac80\uc0c9 \uc911 \uc624\ub958\uac00 \ubc1c\uc0dd\ud588\uc2b5\ub2c8\ub2e4.";
+        listEl.innerHTML = '<div class="meta">AI \uac80\uc0c9\uc5d0 \uc2e4\ud328\ud588\uc2b5\ub2c8\ub2e4. \uc7a0\uc2dc \ud6c4 \ub2e4\uc2dc \uc2dc\ub3c4\ud574 \uc8fc\uc138\uc694.</div>';
+      } finally {
+        if (requestId === searchRequestId) {
+          aiSearchRunning = false;
+          aiBtn.disabled = false;
+          document.getElementById('searchBtn').disabled = false;
+        }
+      }
+    }
+
+    async function loadDetail(id, refresh = false) {
+      if (!id) return;
+      document.getElementById("detailMeta").textContent = "본문 불러오는 중...";
+      try {
+        const d = await fetchJsonWithTimeout(`/api/prec/detail?id=${encodeURIComponent(id)}${refresh ? "&refresh=1" : ""}`);
+        currentDetail = d;
+        document.getElementById("detailTitle").textContent = d.title || "제목 없음";
+        document.getElementById("detailMeta").textContent =
+          `${d.caseNo || ""} | ${d.court || ""} | 선고일 ${d.date || ""} | ${d.judgmentType || ""}`;
+        document.getElementById("cacheBadge").textContent = d.cached ? "DB 캐시 HIT" : "DRF 신규 조회";
+        document.getElementById("explainBtn").disabled = false;
+        document.getElementById("refreshBtn").disabled = false;
+        document.getElementById("aiBox").style.display = "none";
+        document.getElementById("aiBox").textContent = "";
+
+        renderRefCases(d.refCases);
+        renderRefStatutes(d.refStatutes);
+
+        document.getElementById("detailBlocks").innerHTML = `
+          <h4>판시사항</h4><pre>${escapeHtml(d.holding || "-")}</pre>
+          <h4>판결요지</h4><pre>${escapeHtml(d.summary || "-")}</pre>
+          <h4>참조조문</h4><pre>${escapeHtml(d.refStatutes || "-")}</pre>
+          <h4>참조판례</h4><pre>${escapeHtml(d.refCases || "-")}</pre>
+          <h4>판례 전문</h4><pre>${escapeHtml(d.fullText || "-")}</pre>
+        `;
+      } catch (err) {
+        document.getElementById("detailMeta").textContent = `본문 조회 실패: ${err.message}`;
+      }
+    }
+
+    function renderRefCases(text) {
+      const box = document.getElementById("refCaseLinks");
+      const caseNos = extractCaseNumbers(text);
+      if (!caseNos.length) {
+        box.innerHTML = `<span class="meta">추출된 사건번호 없음</span>`;
+        return;
+      }
+      box.innerHTML = "";
+      for (const caseNo of caseNos) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ref-btn";
+        btn.textContent = caseNo;
+        btn.addEventListener("click", () => jumpToRefCase(caseNo));
+        box.appendChild(btn);
+      }
+    }
+
+    async function jumpToRefCase(caseNo) {
+      const notice = document.getElementById("navNotice");
+      notice.textContent = `참조판례 ${caseNo} 이동 중...`;
+      try {
+        const data = await fetchJsonWithTimeout(`/api/prec/resolve-case?nb=${encodeURIComponent(caseNo)}`);
+        notice.textContent = `이동 완료: ${data.caseNo}`;
+        await loadDetail(data.id);
+      } catch {
+        notice.textContent = `${caseNo} 직접 이동 실패 → 키워드 검색 전환`;
+        document.getElementById("query").value = caseNo;
+        document.getElementById("search").value = "3";
+        runSearch(1);
+      }
+    }
+
+    function renderRefStatutes(text) {
+      const box = document.getElementById("refStatuteLinks");
+      const statutes = extractStatutes(text);
+      if (!statutes.length) {
+        box.innerHTML = `<span class="meta">추출된 조문 없음</span>`;
+        return;
+      }
+      box.innerHTML = "";
+      for (const st of statutes) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ref-btn";
+        btn.textContent = st;
+        btn.addEventListener("click", () => {
+          const lawName = st.split(/\s+/)[0];
+          document.getElementById("JO").value = lawName;
+          document.getElementById("query").value = st;
+          document.getElementById("search").value = "2";
+          runSearch(1);
+        });
+        box.appendChild(btn);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.preset;
+        const today = new Date();
+        const yearAgo = new Date(today);
+        yearAgo.setFullYear(today.getFullYear() - 1);
+        const fmt = (d) => d.toISOString().slice(0, 10);
+
+        if (p === "supreme-1y") {
+          document.getElementById("org").value = "400201";
+          document.getElementById("dateFrom").value = fmt(yearAgo);
+          document.getElementById("dateTo").value = fmt(today);
+          document.getElementById("prncYd").value = "";
+        } else if (p === "civil-body") {
+          document.getElementById("JO").value = "민법";
+          document.getElementById("search").value = "2";
+        } else if (p === "lower-court") {
+          document.getElementById("org").value = "400202";
+        }
+        if (document.getElementById("query").value.trim()) runSearch(1);
+      });
+    });
+
+    
+    document.getElementById("aiSearchBtn").addEventListener("click", runAiSearch);
+
+document.getElementById("searchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      runSearch(1);
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentPage > 1) runSearch(currentPage - 1);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      runSearch(currentPage + 1);
+    });
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      if (currentDetail) loadDetail(currentDetail.id, true);
+    });
+    document.getElementById("explainBtn").addEventListener("click", async () => {
+
+  if (!currentDetail) return;
+
+  const aiBox = document.getElementById("aiBox");
+  const explainBtn = document.getElementById("explainBtn");
+
+  aiBox.style.display = "block";
+
+  aiBox.innerHTML = `
+    <div class="ai-loading">
+      <strong>AI가 판례를 분석하고 있습니다.</strong>
+      <br><br>
+      사건의 배경과 법률 쟁점을 검토하고 있습니다.
+      <br>
+      잠시만 기다려 주세요.
+    </div>
+  `;
+
+  explainBtn.disabled = true;
+
+  try {
+
+    const data = await fetchJsonWithTimeout(
+      "/api/prec/explain",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          id: currentDetail.id,
+          detail: currentDetail
+        })
+      },
+      60000
+    );
+
+    const e = data.explanation;
+
+    const sections = [
+      { number: "01", title: "사건 개요", content: e.caseOverview },
+      { number: "02", title: "핵심 쟁점", content: e.issues },
+      { number: "03", title: "법원의 판단", content: e.courtDecision },
+      { number: "04", title: "실무적 시사점", content: e.implications }
+    ];
+
+    aiBox.innerHTML = `
+      <div class="ai-header">
+        <h3>AI 판례 해설</h3>
+        <span class="ai-label">
+          ${data.cached ? "AI 캐시" : "AI 분석 완료"}
+        </span>
+      </div>
+
+      ${sections.map(section => `
+        <div class="ai-section">
+          <div class="ai-section-title">
+            <span class="ai-number">${section.number}</span>
+            <h4>${section.title}</h4>
+          </div>
+
+          ${section.content
+            .split(/\n+/)
+            .filter(p => p.trim())
+            .map(p => `
+              <p class="ai-paragraph">${escapeHtml(p.trim())}</p>
+            `)
+            .join("")}
+        </div>
+      `).join("")}
+
+      <div class="meta" style="margin-top:12px;line-height:1.7;">
+        ※ 본 해설은 AI가 판결문을 바탕으로 생성한 참고자료입니다.
+        정확한 법률 판단을 위해 판결문 원문을 확인하시기 바랍니다.
+      </div>
+    `;
+
+  } catch (err) {
+
+    aiBox.innerHTML = `
+      <div class="ai-error">
+        <strong>AI 해설을 생성하지 못했습니다.</strong>
+        <br><br>
+        ${escapeHtml(err.message)}
+        <br><br>
+        잠시 후 다시 시도해 주세요.
+      </div>
+    `;
+
+  } finally {
+    explainBtn.disabled = false;
+  }
+
+});
+
+    renderQuickQueries();
+  
+    (function () {
+      const MEMO_KEY = "panryeon_on_labor_memo_v1";
+      const readMemos = () => { try { return JSON.parse(localStorage.getItem(MEMO_KEY) || "{}"); } catch { return {}; } };
+      const writeMemos = (m) => { try { localStorage.setItem(MEMO_KEY, JSON.stringify(m)); } catch {} };
+
+      const memoInput = document.getElementById("laborMemoInput");
+      const printBtn = document.getElementById("printBriefBtn");
+
+      if (memoInput) {
+        memoInput.addEventListener("input", () => {
+          const d = (typeof currentDetail !== "undefined" && currentDetail) || window.currentDetail;
+          if (!d?.id) return;
+          const m = readMemos();
+          m[String(d.id)] = memoInput.value;
+          writeMemos(m);
+        });
+      }
+
+      if (typeof loadDetail === "function" && !loadDetail.__memoWrapped) {
+        const origLoad = loadDetail;
+        loadDetail = async function (id, refresh = false) {
+          await origLoad(id, refresh);
+          const d = (typeof currentDetail !== "undefined" && currentDetail) || window.currentDetail;
+          if (printBtn) printBtn.disabled = !d?.id;
+          if (memoInput && d?.id) {
+            memoInput.value = readMemos()[String(d.id)] || "";
+          }
+        };
+        loadDetail.__memoWrapped = true;
+      }
+
+      function syncPrintSheet() {
+        const d = (typeof currentDetail !== "undefined" && currentDetail) || window.currentDetail || {};
+        const aiText = (document.getElementById("aiBox")?.textContent || d.aiCommentary || d.explanation || "-").trim();
+        document.getElementById("pbsTitle").textContent = d.title || "제목 없음";
+        document.getElementById("pbsMeta").textContent =
+          "판례ON · 노무사 에디션 | 상담용 판례 브리핑 | " +
+          [d.caseNo, d.court, d.date ? "선고일 " + d.date : "", d.judgmentType].filter(Boolean).join(" | ");
+        document.getElementById("pbsMemo").textContent = (memoInput?.value || "").trim() || "-";
+        document.getElementById("pbsAiCommentary").textContent = aiText || "-";
+        document.getElementById("pbsHolding").textContent = d.holding || "-";
+        document.getElementById("pbsSummary").textContent = d.summary || "-";
+        document.getElementById("pbsStatutes").textContent = d.refStatutes || "-";
+        document.getElementById("pbsCases").textContent = d.refCases || "-";
+      }
+
+      if (printBtn) {
+        printBtn.addEventListener("click", () => {
+          syncPrintSheet();
+          window.print();
+        });
+      }
+      window.addEventListener("beforeprint", syncPrintSheet);
+    })();
+  </script>
+
+  <section id="printBriefSheet" aria-hidden="true">
+    <div id="pbsTitle" class="pbs-title"></div>
+    <div id="pbsMeta" class="pbs-meta"></div>
+        <div class="pbs-sec"><div class="pbs-sec-title">노무사 상담 메모</div><div id="pbsMemo" class="pbs-body">-</div></div>
+        <div class="pbs-sec"><div class="pbs-sec-title">AI 판례 해설</div><div id="pbsAiCommentary" class="pbs-body">-</div></div>
+        <div class="pbs-sec"><div class="pbs-sec-title">판시사항</div><div id="pbsHolding" class="pbs-body">-</div></div>
+        <div class="pbs-sec"><div class="pbs-sec-title">판결요지</div><div id="pbsSummary" class="pbs-body">-</div></div>
+        <div class="pbs-sec"><div class="pbs-sec-title">참조조문</div><div id="pbsStatutes" class="pbs-body">-</div></div>
+        <div class="pbs-sec"><div class="pbs-sec-title">참조판례</div><div id="pbsCases" class="pbs-body">-</div></div>
+  </section>
+
+<script id="panryeonMemoKoGuard">
+(function () {
+  const card = document.getElementById("laborMemoCard");
+  if (!card) return;
+  const strong = card.querySelector(".memo-head strong");
+  const btn = document.getElementById("printBriefBtn");
+  const ta = document.getElementById("laborMemoInput");
+  if (strong && /[?\uFFFD]{2,}/.test(strong.textContent || "")) strong.textContent = "상담 브리핑 메모";
+  if (btn && /[?\uFFFD]{2,}/.test(btn.textContent || "")) btn.textContent = "상담용 1장 인쇄 (PDF)";
+  if (ta && /[?\uFFFD]{2,}/.test(ta.getAttribute("placeholder") || "")) {
+    ta.setAttribute("placeholder", "상담 시 인용 포인트, 유사 사건번호, 주의할 쟁점을 메모하세요.");
+  }
+})();
+</script>
+<script id="panryeonAiMarkdownFormatter">
+(function () {
+  const RE_CRLF = new RegExp("\\r?\\n", "g");
+  const RE_BOLD = new RegExp("\\*\\*([^*]+)\\*\\*", "g");
+  const RE_HR = new RegExp("^-{3,}$");
+  const RE_H = new RegExp("^#{1,4}\\s*(.+)$");
+  const RE_BULLET = new RegExp("^(?:[-*\\u2022]+|\\d+[.)])\\s+(.+)$");
+  const RE_HR_LINE = new RegExp("^-{3,}$", "gm");
+  const RE_H_LINE = new RegExp("^#{1,4}\\s*", "gm");
+  const RE_BOLD_LINE = new RegExp("\\*\\*([^*]+)\\*\\*", "g");
+  const RE_BULLET_LINE = new RegExp("^\\s*[-*]\\s+", "gm");
+  const RE_AI_PREFIX = new RegExp("^\\[(AI \\uce90\\uc2dc HIT|\\uc2e0\\uaddc \\uc0dd\\uc131)\\]\\s*([\\s\\S]+)$");
+
+  function inlineMd(text) {
+    const safe = escapeHtml(String(text ?? ""));
+    return safe.replace(RE_BOLD, "<strong>$1</strong>");
+  }
+
+  function formatAiCommentaryHtml(raw) {
+    const src = String(raw ?? "").replace(RE_CRLF, "\n").trim();
+    if (!src) return '<span class="meta">-</span>';
+    const lines = src.split("\n");
+    const parts = [];
+    let inList = false;
+    const closeList = () => { if (inList) { parts.push("</ul>"); inList = false; } };
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) { closeList(); continue; }
+      if (RE_HR.test(line)) { closeList(); parts.push('<hr class="ai-hr" />'); continue; }
+      const hMatch = line.match(RE_H);
+      if (hMatch) { closeList(); parts.push('<h5 class="ai-h3">' + inlineMd(hMatch[1]) + "</h5>"); continue; }
+      const bMatch = line.match(RE_BULLET);
+      if (bMatch) {
+        if (!inList) { parts.push('<ul class="ai-ul">'); inList = true; }
+        parts.push("<li>" + inlineMd(bMatch[1]) + "</li>");
+        continue;
+      }
+      closeList();
+      parts.push('<p class="ai-p">' + inlineMd(line) + "</p>");
+    }
+    closeList();
+    return parts.join("");
+  }
+
+  function formatAiCommentaryText(raw) {
+    return String(raw ?? "")
+      .replace(RE_CRLF, "\n")
+      .replace(RE_HR_LINE, "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500")
+      .replace(RE_H_LINE, "\u25a0 ")
+      .replace(RE_BOLD_LINE, "$1")
+      .replace(RE_BULLET_LINE, "\u2022 ")
+      .trim();
+  }
+
+  function renderAiBox(badgeText, rawText) {
+    const aiBox = document.getElementById("aiBox");
+    if (!aiBox) return;
+    aiBox.style.display = "block";
+    aiBox.classList.add("ai-rich");
+    const badgeHtml = badgeText ? '<div class="ai-badge">' + escapeHtml(badgeText) + "</div>" : "";
+    aiBox.innerHTML = badgeHtml + formatAiCommentaryHtml(rawText);
+    aiBox.dataset.rawCommentary = String(rawText ?? "");
+  }
+
+  window.formatAiCommentaryHtml = formatAiCommentaryHtml;
+  window.formatAiCommentaryText = formatAiCommentaryText;
+  window.renderPanryeonAiBox = renderAiBox;
+
+  const explainBtn = document.getElementById("explainBtn");
+  if (explainBtn && !explainBtn.__mdWrapped) {
+    explainBtn.addEventListener("click", () => {
+      const target = document.getElementById("aiBox");
+      if (!target) return;
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        const txt = target.textContent || "";
+        const match = txt.match(RE_AI_PREFIX);
+        if (match && !target.dataset.rawCommentary) {
+          renderAiBox(match[1], match[2].trim());
+          clearInterval(timer);
+        } else if (tries > 120) { clearInterval(timer); }
+      }, 250);
+    }, true);
+    explainBtn.__mdWrapped = true;
+  }
+
+  if (typeof loadDetail === "function" && !loadDetail.__mdWrapped) {
+    const orig = loadDetail;
+    loadDetail = async function (id, refresh = false) {
+      await orig(id, refresh);
+      const aiBox = document.getElementById("aiBox");
+      if (!aiBox || aiBox.style.display === "none") return;
+      const txt = aiBox.textContent || "";
+      const match = txt.match(RE_AI_PREFIX);
+      if (match) renderAiBox(match[1], match[2].trim());
+    };
+    loadDetail.__mdWrapped = true;
+  }
+
+  window.addEventListener("beforeprint", () => {
+    const pbsAi = document.getElementById("pbsAiCommentary");
+    const aiBox = document.getElementById("aiBox");
+    const raw = (aiBox && aiBox.dataset.rawCommentary) || (pbsAi && pbsAi.textContent) || "";
+    if (pbsAi && raw && raw !== "-") { pbsAi.textContent = formatAiCommentaryText(raw); }
+  }, true);
+})();
+</script>
+<script id="panryeonLaborEdition">
+(function () {
+  const RE_WS = new RegExp("\\s+", "g");
+  const PRESETS = [
+    { label: "\ud1b5\uc0c1\uc784\uae08", q: "\ud1b5\uc0c1\uc784\uae08 \uc815\uae30\uc131 \uc77c\ub82c\uc131 \uace0\uc815\uc131" },
+    { label: "\ud3ec\uad04\uc784\uae08\u00b7\uc5f0\uc7a5", q: "\ud3ec\uad04\uc784\uae08\uacc4\uc57d \uc5f0\uc7a5\uadfc\ub85c\uc218\ub2f9" },
+    { label: "\ubd80\ub2f9\ud574\uace0\u00b7\uc9d5\uacc4", q: "\ud574\uace0 \uc9d5\uacc4\uc591\uc815 \uc815\ub2f9\ud55c \uc0ac\uc720" },
+    { label: "\uadfc\ub85c\uc790\uc131", q: "\uadfc\ub85c\uae30\uc900\ubc95\uc0c1 \uadfc\ub85c\uc790 \uc784\uae08\uc6d0" },
+    { label: "\uc0b0\uc7ac\u00b7\uacfc\ub85c\uc0ac", q: "\uc5c5\ubb34\uc0c1 \uc7ac\ud574 \uc0c1\ub2f9\uc778\uacfc\uad00\uacc4" },
+    { label: "\uc9c1\uc7a5\ub0b4 \uad34\ub86d\ud798", q: "\uc9c1\uc7a5 \ub0b4 \uad34\ub86d\ud798 \uc870\uce58\uc758\ubb34" }
+  ];
+
+  const header = document.querySelector("header");
+  if (header && !document.getElementById("laborEditionBadge")) {
+    const h1 = header.querySelector("h1, h2, .brand, .title") || header.firstElementChild;
+    if (h1) {
+      const badge = document.createElement("span");
+      badge.id = "laborEditionBadge";
+      badge.className = "labor-badge";
+      badge.textContent = "\ub178\ubb34\uc0ac \uc5d0\ub514\uc158";
+      h1.appendChild(badge);
+    }
+  }
+
+  const searchInput =
+    document.getElementById("searchInput") ||
+    document.getElementById("q") ||
+    document.querySelector("input[type='search'], input[type='text']");
+  const searchBtn =
+    document.getElementById("searchBtn") ||
+    document.querySelector("button[type='submit']");
+
+  if (searchInput && !document.getElementById("laborPresetsBar")) {
+    const bar = document.createElement("div");
+    bar.id = "laborPresetsBar";
+    bar.className = "labor-presets";
+    PRESETS.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "labor-preset-btn";
+      btn.textContent = item.label;
+      btn.addEventListener("click", () => {
+        searchInput.value = item.q.replace(RE_WS, " ").trim();
+        searchInput.dispatchEvent(new Event("input", { bubbles: true }));
+        if (searchBtn) searchBtn.click();
+        else if (typeof runSearch === "function") runSearch();
+      });
+      bar.appendChild(btn);
+    });
+    searchInput.insertAdjacentElement("afterend", bar);
+  }
+
+  const memoInput = document.getElementById("laborMemoInput");
+  if (memoInput && !memoInput.value) {
+    memoInput.placeholder = "\uc758\ub8b0\uc778 \uc0c1\ub2f4 \ud3ec\uc778\ud2b8, \uc784\uae08\u00b7\uadfc\ub85c\uc2dc\uac04 \uc7c1\uc810, \uc720\uc0ac \uc0ac\uac74\ubc88\ud638\ub97c \uba54\ubaa8\ud558\uc138\uc694.";
+  }
+
+  window.addEventListener("beforeprint", () => {
+    const meta = document.getElementById("pbsMeta");
+    if (meta && meta.textContent && !meta.textContent.includes("\ub178\ubb34\uc0ac")) {
+      meta.textContent = "\ud310\ub840ON \u00b7 \ub178\ubb34\uc0ac \uc5d0\ub514\uc158 | " + meta.textContent;
+    }
+  }, true);
+})();
+</script>
+<script id="panryeonAiSearchHandler">
+(function () {
+  const aiBtn = document.getElementById("aiSearchBtn");
+  const queryInput = document.getElementById("query");
+  const bar = document.getElementById("aiSearchBar");
+  const statusEl = document.getElementById("aiSearchStatus");
+  const chipsEl = document.getElementById("aiExpandChips");
+  if (!aiBtn || !queryInput || !bar || !statusEl || !chipsEl) return;
+
+  const COLLOQUIAL_RULES = [
+    { re: /(\uc0b0\uc7ac|\ub2e4\ucce4|\uacfc\ub85c|\uc4f0\ub7ec\uc84c|\ubcf4\uc0c1)/, terms: ["\uc5c5\ubb34\uc0c1\uc7ac\ud574", "\uc0c1\ub2f9\uc778\uacfc\uad00\uacc4", "\uc0b0\uc7ac\uc778\uc815", "\uacfc\ub85c\uc0ac"] },
+    { re: /(\ucd9c\uadfc|\ud1f4\uadfc|\uae38\uc5d0\uc11c)/, terms: ["\ucd9c\ud1f4\uadfc\uc7ac\ud574", "\ud1b5\uc0c1\uacbd\ub85c", "\uc0b0\uc7ac\ubcf4\ud5d8\ubc95"] },
+    { re: /(\uc57c\uadfc|\uc218\ub2f9|\uc6d4\uae09|\uccb4\ubd88|\ud3ec\uad04)/, terms: ["\ud3ec\uad04\uc784\uae08\uacc4\uc57d", "\uc5f0\uc7a5\uadfc\ub85c\uc218\ub2f9", "\uc784\uae08\uccb4\ubd88"] },
+    { re: /(\ud1b5\uc0c1\uc784\uae08|\uc0c1\uc5ec|\uc218\ub2f9\ud3ec\ud568)/, terms: ["\ud1b5\uc0c1\uc784\uae08", "\uc815\uae30\uc131", "\uace0\uc815\uc131"] },
+    { re: /(\uc790\ub984|\ud574\uace0|\uad8c\uace0\uc0ac\uc9c1|\uc9d5\uacc4)/, terms: ["\ubd80\ub2f9\ud574\uace0", "\uc9d5\uacc4\uc591\uc815", "\ud574\uace0\uc815\ub2f9\uc131"] },
+    { re: /(\uad34\ub86d\ud798|\ub530\ub3cc|\ud3ed\uc5b8|\uc131\ud76c\ub871)/, terms: ["\uc9c1\uc7a5\ub0b4\uad34\ub86d\ud798", "\uc870\uce58\uc758\ubb34", "\uc704\ubc18\uc5ec\ubd80"] },
+    { re: /(\uc0ac\uc7a5\ub2d8|\ud504\ub7ab\ud3fc|\uc704\ud0c1|\ud504\ub9ac\ub79c\uc11c)/, terms: ["\uadfc\ub85c\uc790\uc131", "\uc784\uae08\uc6d0", "\uc885\uc18d\uc131"] }
+  ];
+
+  function fallbackTerms(raw) {
+    const found = [];
+    for (const rule of COLLOQUIAL_RULES) {
+      if (rule.re.test(raw)) {
+        for (const t of rule.terms) {
+          if (!found.includes(t)) found.push(t);
+        }
+      }
+    }
+    if (!found.length) {
+      const cleaned = raw.replace(/[\u003f!.,~]+/g, " ").trim();
+      if (cleaned) found.push(cleaned);
+    }
+    return found.slice(0, 4);
+  }
+
+  function runDirectWithKeyword(kw) {
+    queryInput.value = kw;
+    queryInput.dispatchEvent(new Event("input", { bubbles: true }));
+    if (typeof runSearch === "function") {
+      runSearch(1);
+    } else {
+      document.getElementById("searchForm")?.requestSubmit();
+    }
+  }
+
+  function renderChips(queries, reasonText) {
+    statusEl.textContent = reasonText;
+    chipsEl.innerHTML = "";
+    queries.forEach((kw, idx) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.textContent = kw;
+      chip.style.cssText = "font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid #0f766e;background:" + (idx === 0 ? "#0f766e" : "#ffffff") + ";color:" + (idx === 0 ? "#ffffff" : "#0f766e") + ";cursor:pointer;font-weight:600;";
+      chip.addEventListener("click", () => {
+        [...chipsEl.children].forEach((c) => {
+          c.style.background = c === chip ? "#0f766e" : "#ffffff";
+          c.style.color = c === chip ? "#ffffff" : "#0f766e";
+        });
+        runDirectWithKeyword(kw);
+      });
+      chipsEl.appendChild(chip);
+    });
+  }
+
+  aiBtn.addEventListener("click", async () => {
+    const q = String(queryInput.value || "").trim();
+    if (!q) {
+      queryInput.focus();
+      bar.style.display = "flex";
+      statusEl.textContent = "\uc0c1\ub2f4 \uc0ac\ub840\ub098 \uad6c\uc5b4\uccb4 \uc9c8\ubb38(\uc608: \uc0b0\uc7ac\uc778\uc815 \ub418\ub294 \ubc95)\uc744 \uc785\ub825\ud574 \uc8fc\uc138\uc694.";
+      chipsEl.innerHTML = "";
+      return;
+    }
+
+    aiBtn.disabled = true;
+    bar.style.display = "flex";
+    statusEl.textContent = "\uad6c\uc5b4\uccb4 \uc9c8\ubb38\uc744 \ub178\ubb34\uc0ac \uac80\uc0c9\uc5b4\ub85c \ubcc0\ud658\ud558\ub294 \uc911...";
+    chipsEl.innerHTML = "";
+
+    try {
+      const res = await fetch("/api/prec/expand", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || ("HTTP " + res.status));
+      }
+      const queries = Array.isArray(data?.queries) ? data.queries.map((s) => String(s || "").trim()).filter(Boolean) : [];
+      if (queries.length) {
+        renderChips(queries, "AI \ubcc0\ud658 \uac80\uc0c9\uc5b4 (\ud074\ub9ad \uc2dc \uc7ac\uac80\uc0c9):");
+        // AI 판례 검색과 충돌 방지: 자동 일반 검색 중단
+      } else {
+        const fb = fallbackTerms(q);
+        renderChips(fb, "AI \ub2e8\uc5b4 \ubbf8\ubc18\ud658 \u2192 \ub178\ubb34\uc0ac \uae30\ubcf8 \uc5b4\ud718 \ubcc0\ud658:");
+        // AI 판례 검색과 충돌 방지: 자동 일반 검색 중단
+      }
+    } catch (err) {
+      const fb = fallbackTerms(q);
+      const msg = err && err.message ? err.message : "\uc5f0\uacb0 \uc624\ub958";
+      renderChips(fb, "AI \ud655\uc7a5 \uc9c0\uc5f0/\uc624\ub958 (" + msg + ") \u2192 \ub178\ubb34\uc0ac \uae30\ubcf8 \uc5b4\ud718\ub85c \uac80\uc0c9:");
+      // AI 판례 검색과 충돌 방지: 자동 일반 검색 중단
+    } finally {
+      aiBtn.disabled = false;
+    }
+  });
+})();
+</script>
+
+<script id="panryeonAskFeature">
+(function () {
+  const form = document.getElementById("panryeonAskForm");
+  const input = document.getElementById("panryeonAskInput");
+  const button = document.getElementById("panryeonAskButton");
+  const messages = document.getElementById("panryeonAskMessages");
+
+  if (!form || !input || !button || !messages) return;
+
+  let history = [];
+  let lastCaseId = null;
+
+
+  function formatAskAnswer(container, rawText) {
+    container.innerHTML = "";
+
+    const lines = String(rawText || "")
+      .replace(/\r\n/g, "\n")
+      .split("\n");
+
+    let paragraph = [];
+
+    function flushParagraph() {
+      if (!paragraph.length) return;
+
+      const p = document.createElement("p");
+      p.style.margin = "0 0 13px";
+      p.style.lineHeight = "1.9";
+      p.style.fontSize = "14px";
+
+      p.textContent = paragraph.join(" ");
+      container.appendChild(p);
+
+      paragraph = [];
+    }
+
+    lines.forEach(function(line) {
+      const trimmed = line.trim();
+
+      // 빈 줄은 문단 구분
+      if (!trimmed) {
+        flushParagraph();
+        return;
+      }
+
+      // 구분선 제거
+      if (/^[-*_]{3,}$/.test(trimmed)) {
+        flushParagraph();
+        return;
+      }
+
+      // 제목 처리: ### 제목
+      const heading = trimmed.match(/^#{1,6}\s+(.+)$/);
+
+      if (heading) {
+        flushParagraph();
+
+        const h = document.createElement("h4");
+        h.textContent = heading[1]
+          .replace(/\*\*/g, "")
+          .replace(/__/g, "");
+
+        h.style.margin = "20px 0 9px";
+        h.style.color = "#172554";
+        h.style.fontSize = "15px";
+        h.style.fontWeight = "800";
+
+        container.appendChild(h);
+        return;
+      }
+
+      // 목록 처리
+      const bullet = trimmed.match(/^(?:[-*+]|\d+[.)])\s+(.+)$/);
+
+      if (bullet) {
+        flushParagraph();
+
+        const li = document.createElement("div");
+        li.style.margin = "5px 0 5px 10px";
+        li.style.paddingLeft = "13px";
+        li.style.lineHeight = "1.85";
+        li.style.position = "relative";
+
+        const marker = document.createElement("span");
+        marker.textContent = "• ";
+        marker.style.color = "#2563eb";
+        marker.style.fontWeight = "800";
+
+        const content = document.createElement("span");
+        content.textContent = bullet[1]
+          .replace(/\*\*/g, "")
+          .replace(/__/g, "");
+
+        li.appendChild(marker);
+        li.appendChild(content);
+        container.appendChild(li);
+        return;
+      }
+
+      // 일반 문단
+      paragraph.push(
+        trimmed
+          .replace(/\*\*/g, "")
+          .replace(/__/g, "")
+          .replace(/`/g, "")
+      );
+    });
+
+    flushParagraph();
+  }
+
+  function addMessage(role, text) {
+    const empty = messages.querySelector(".ask-empty");
+    if (empty) empty.remove();
+
+    const box = document.createElement("div");
+    box.className = "ask-message " + role;
+
+    const label = document.createElement("span");
+    label.className = "ask-message-label";
+    label.textContent = role === "user" ? "나의 질문" : "판례ON AI";
+
+    const body = document.createElement("div");
+    if (role === "ai") {
+      formatAskAnswer(body, text);
+    } else {
+      body.textContent = text;
+    }
+
+    box.appendChild(label);
+    box.appendChild(body);
+    messages.appendChild(box);
+
+    messages.scrollTop = messages.scrollHeight;
+    return box;
+  }
+
+  function resetChat() {
+    history = [];
+    messages.innerHTML =
+      '<div class="ask-empty">새 판례가 선택되었습니다. 궁금한 점을 질문해 보세요.</div>';
+  }
+
+  async function sendQuestion(question) {
+    const detail = window.currentDetailForAsk ||
+      (typeof currentDetail !== "undefined" ? currentDetail : null);
+
+    if (!detail) {
+      alert("먼저 판례를 선택해 주세요.");
+      return;
+    }
+
+    question = String(question || "").trim();
+    if (!question || button.disabled) return;
+
+    const caseId = String(detail.id || detail.caseNo || "");
+
+    if (lastCaseId !== null && lastCaseId !== caseId) {
+      resetChat();
+    }
+
+    lastCaseId = caseId;
+
+    addMessage("user", question);
+    input.value = "";
+    button.disabled = true;
+    button.textContent = "답변 중...";
+
+    const loading = addMessage("ai", "판례 내용을 확인하고 답변을 작성하고 있습니다...");
+
+    try {
+      const response = await fetch("/api/prec/ask", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          detail,
+          question,
+          history
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "답변을 가져오지 못했습니다.");
+      }
+
+      formatAskAnswer(loading.lastElementChild, data.answer);
+
+      history.push(
+        { role: "user", text: question },
+        { role: "model", text: data.answer }
+      );
+
+      history = history.slice(-8);
+
+    } catch (error) {
+      loading.lastElementChild.textContent =
+        "답변 생성 실패: " + error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "질문하기";
+      input.focus();
+    }
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    sendQuestion(input.value);
+  });
+
+  document.querySelectorAll("[data-ask]").forEach(function (item) {
+    item.addEventListener("click", function () {
+      sendQuestion(item.dataset.ask);
+    });
+  });
+
+  const originalLoadDetail =
+    typeof loadDetail === "function" ? loadDetail : null;
+
+  if (originalLoadDetail && !originalLoadDetail.__askWrapped) {
+    const wrappedLoadDetail = async function () {
+      const result = await originalLoadDetail.apply(this, arguments);
+      resetChat();
+      lastCaseId = null;
+      return result;
+    };
+
+    wrappedLoadDetail.__askWrapped = true;
+    loadDetail = wrappedLoadDetail;
+  }
+
+  window.panryeonAskReset = resetChat;
+})();
+</script>
+</body>
+</html>

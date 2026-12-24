@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>판례ON 관리자</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#202b3c;font-family:Arial,"Malgun Gothic",sans-serif}
+main{max-width:1100px;margin:40px auto;padding:20px}
+h1{margin-bottom:8px}
+.sub{color:#788397;margin-bottom:28px}
+.panel{background:white;border-radius:14px;padding:22px;margin-bottom:20px;box-shadow:0 3px 15px #1522380a}
+input,select,button{padding:11px 13px;border:1px solid #dce1e9;border-radius:8px;font-size:14px}
+input{min-width:220px}
+button{cursor:pointer;background:#263b63;color:white;border:0}
+button:hover{opacity:.85}
+button.danger{background:#c03945}
+button.secondary{background:#64748b}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:#f7f9fc;padding:18px;border-radius:10px}
+.card span{display:block;color:#778398;font-size:13px}
+.card strong{display:block;font-size:26px;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #edf0f4;font-size:13px}
+th{color:#64748b;background:#f8fafc}
+.status{margin-top:12px;color:#64748b;font-size:13px}
+.empty{text-align:center;padding:35px;color:#8b95a5}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}main{padding:12px}.panel{padding:15px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>판례ON 관리자</h1>
+<div class="sub">AI 캐시 데이터 관리 시스템</div>
+
+<section class="panel">
+<h3>관리자 인증</h3>
+<div class="toolbar">
+<input id="adminKey" type="password" placeholder="관리자 인증키 입력" autocomplete="off">
+<button onclick="loadCache()">인증 및 접속</button>
+</div>
+<div id="status" class="status">관리자 인증이 필요합니다.</div>
+</section>
+
+<section id="dashboard" hidden>
+<div class="cards">
+<div class="card"><span>전체 캐시</span><strong id="total">0</strong></div>
+<div class="card"><span>AI 요약</span><strong id="summary">0</strong></div>
+<div class="card"><span>상세 해설</span><strong id="explain">0</strong></div>
+<div class="card"><span>관련 판례</span><strong id="related">0</strong></div>
+</div>
+
+<section class="panel" style="margin-top:20px">
+<h3>데이터베이스 정보</h3>
+<div id="dbInfo">-</div>
+</section>
+
+<section class="panel">
+<h3>캐시 목록</h3>
+<div class="toolbar">
+<select id="type">
+<option value="">전체 종류</option>
+<option value="summary">AI 요약</option>
+<option value="explain">상세 해설</option>
+<option value="related">관련 판례</option>
+</select>
+<input id="query" placeholder="판례 ID 검색">
+<button onclick="loadCache()">검색</button>
+<button class="secondary" onclick="resetFilter()">초기화</button>
+<button class="danger" onclick="deleteAll()">전체 캐시 삭제</button>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>종류</th>
+<th>판례 ID</th>
+<th>데이터 크기</th>
+<th>저장 일시</th>
+<th>관리</th>
+</tr>
+</thead>
+<tbody id="cacheList">
+<tr><td colspan="5" class="empty">데이터를 불러오세요.</td></tr>
+</tbody>
+</table>
+<div class="toolbar" style="margin-top:15px">
+<button class="secondary" onclick="changePage(-1)">이전</button>
+<span id="pageInfo">1페이지</span>
+<button class="secondary" onclick="changePage(1)">다음</button>
+</div>
+</section>
+</section>
+</main>
+
+<script>
+let adminKey = "";
+let currentOffset = 0;
+const pageSize = 30;
+
+function setStatus(message){
+  document.getElementById("status").textContent = message;
+}
+
+async function api(url, options = {}){
+  const response = await fetch(url,{
+    ...options,
+    headers:{
+      "x-admin-key":adminKey,
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+    throw new Error(data.error || "요청에 실패했습니다.");
+  }
+
+  return data;
+}
+
+async function loadCache(){
+  const input = document.getElementById("adminKey");
+
+  if(input.value.trim()) adminKey = input.value.trim();
+
+  if(!adminKey){
+    setStatus("관리자 인증키를 입력해 주세요.");
+    return;
+  }
+
+  const type = document.getElementById("type").value;
+  const query = document.getElementById("query").value.trim();
+
+  const params = new URLSearchParams({
+    limit:String(pageSize),
+    offset:String(currentOffset)
+  });
+
+  if(type) params.set("type",type);
+  if(query) params.set("q",query);
+
+  try{
+    setStatus("데이터를 불러오는 중입니다.");
+
+    const data = await api("/api/admin/cache?"+params.toString());
+
+    const counts = {};
+    data.counts.forEach(item=>{
+      counts[item.cache_type] = item.count;
+    });
+
+    document.getElementById("total").textContent = data.counts.reduce((a,b)=>a+b.count,0);
+    document.getElementById("summary").textContent = counts.summary || 0;
+    document.getElementById("explain").textContent = counts.explain || 0;
+    document.getElementById("related").textContent = counts.related || 0;
+
+    document.getElementById("dbInfo").textContent =
+      "데이터베이스 용량: "+(data.dbSizeBytes/1024).toFixed(2)+" KB";
+
+    const tbody = document.getElementById("cacheList");
+    tbody.innerHTML = "";
+
+    if(!data.items.length){
+      tbody.innerHTML='<tr><td colspan="5" class="empty">저장된 캐시가 없습니다.</td></tr>';
+    }
+
+    data.items.forEach(item=>{
+      const tr = document.createElement("tr");
+
+      const values = [
+        item.cache_type,
+        item.cache_key,
+        (item.content_length/1024).toFixed(2)+" KB",
+        item.updated_at
+      ];
+
+      values.forEach(value=>{
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      const action = document.createElement("td");
+      const button = document.createElement("button");
+      button.className = "danger";
+      button.textContent = "삭제";
+      button.onclick = ()=>deleteOne(item.cache_type,item.cache_key);
+      action.appendChild(button);
+      tr.appendChild(action);
+
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById("dashboard").hidden = false;
+    document.getElementById("pageInfo").textContent =
+      (currentOffset/pageSize+1)+"페이지 / 전체 "+data.total+"건";
+
+    setStatus("관리자 인증 성공 · 데이터 조회 완료");
+
+  }catch(error){
+    adminKey = "";
+    document.getElementById("dashboard").hidden = true;
+    setStatus(error.message);
+  }
+}
+
+async function deleteOne(type,key){
+  if(!confirm("이 캐시를 삭제할까요?\n종류: "+type+"\n판례 ID: "+key)) return;
+
+  try{
+    await api("/api/admin/cache/"+encodeURIComponent(type)+"/"+encodeURIComponent(key),{
+      method:"DELETE"
+    });
+    setStatus("캐시를 삭제했습니다.");
+    await loadCache();
+  }catch(error){
+    setStatus(error.message);
+  }
+}
+
+async function deleteAll(){
+  const answer = prompt("전체 캐시를 삭제하려면 DELETE_ALL_CACHE를 입력하세요.");
+
+  if(answer !== "DELETE_ALL_CACHE") return;
+
+  try{
+    const data = await api("/api/admin/cache",{
+      method:"DELETE",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({confirm:"DELETE_ALL_CACHE"})
+    });
+
+    currentOffset = 0;
+    alert(data.deleted+"건의 캐시를 삭제했습니다.");
+    await loadCache();
+  }catch(error){
+    setStatus(error.message);
+  }
+}
+
+function resetFilter(){
+  document.getElementById("type").value="";
+  document.getElementById("query").value="";
+  currentOffset=0;
+  loadCache();
+}
+
+function changePage(direction){
+  currentOffset=Math.max(0,currentOffset+direction*pageSize);
+  loadCache();
+}
+</script>
+</body>
+</html>

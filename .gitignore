@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+*.bak*
+*backup*
+*before-*
+*_before_*
+panryeon-on_backup_v03_*
+public.bak.*
+temp-script-*.js
+patch-search-control*.ps1
+update-server*
+*.db
+*.sqlite*
+android/
+.DS_Store
